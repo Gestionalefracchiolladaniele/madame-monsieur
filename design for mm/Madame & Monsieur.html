@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Madame & Monsieur — Onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #080614;
+    min-height: 100vh;
+    font-family: Inter, sans-serif;
+    color: #F2ECFF;
+    overflow-x: hidden;
+  }
+
+  /* Subtle star-field bg */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 25%, rgba(234,200,74,0.45) 0%, transparent 100%),
+      radial-gradient(1px 1px at 72% 18%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 44% 60%, rgba(234,200,74,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 75%, rgba(255,255,255,0.22) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 85%, rgba(234,200,74,0.35) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 40%, rgba(255,255,255,0.18) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .canvas-root {
+    position: relative;
+    z-index: 1;
+    padding: 48px 32px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  /* Top header */
+  .canvas-header {
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+
+  .canvas-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 32px;
+    color: #F2ECFF;
+    margin-bottom: 8px;
+  }
+  .canvas-title span { color: #EAC84A; }
+
+  .canvas-sub {
+    font-size: 13px;
+    color: #8B7FB8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Screen group row */
+  .screen-group {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .group-label-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #EAC84A;
+  }
+  .group-label-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(234,200,74,0.45), transparent);
+  }
+
+  .phones-row {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Animations */
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+  /* Avatar pulsing glow — uses --rgb CSS var set inline */
+  @keyframes avatarPulse {
+    0%, 100% { box-shadow: 0 0 18px rgba(var(--rgb), 0.45), 0 0 6px rgba(var(--rgb), 0.7); }
+    50%       { box-shadow: 0 0 44px rgba(var(--rgb), 0.80), 0 0 18px rgba(var(--rgb), 1.0); }
+  }
+  .avatar-pulse { animation: avatarPulse 2.6s ease-in-out infinite; }
+
+  /* Phone bezel slow gold shimmer */
+  @keyframes borderPulse {
+    0%, 100% { box-shadow: 0 0 44px rgba(234,200,74,0.42), 0 0 14px rgba(234,200,74,0.18), 0 28px 80px rgba(0,0,0,0.65); }
+    50%       { box-shadow: 0 0 72px rgba(234,200,74,0.72), 0 0 28px rgba(234,200,74,0.38), 0 28px 80px rgba(0,0,0,0.65); }
+  }
+  .phone-bezel { animation: borderPulse 4s ease-in-out infinite; }
+
+  /* Input reset */
+  input {
+    background: #12102A;
+    color: #F2ECFF;
+    border: 1.5px solid rgba(212,175,55,0.65);
+    outline: none;
+    font-family: Inter, sans-serif;
+  }
+  input::placeholder { color: #8B7FB8; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel" src="mnm-tokens.jsx"></script>
+<script type="text/babel" src="mnm-screens.jsx"></script>
+<script type="text/babel" src="mnm-icons.jsx"></script>
+<script type="text/babel" src="mnm-screens2a.jsx"></script>
+<script type="text/babel" src="mnm-screens2b.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showMadame": true,
+  "showMonsieur": true,
+  "scale": 1
+}/*EDITMODE-END*/;
+
+function App() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const showMadame  = t.showMadame;
+  const showMonsieur = t.showMonsieur;
+  const scale        = t.scale;
+
+  const T = MNM_TOKENS;
+
+  // How many variants to show for a given screen
+  const roles = [
+    showMadame && 'madame',
+    showMonsieur && 'monsieur',
+  ].filter(Boolean);
+
+  const phoneScale = scale;
+
+  // Wrapper for a single phone
+  function Phone({ label, children, accentColor }) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+        {label && (
+          <div style={{
+            fontFamily: 'Inter, sans-serif',
+            fontSize: 11, fontWeight: 600,
+            letterSpacing: 2.5, textTransform: 'uppercase',
+            color: accentColor || T.gold,
+            opacity: 0.9,
+          }}>{label}</div>
+        )}
+        <div className="phone-bezel" style={{
+          width: 390 * phoneScale,
+          height: 844 * phoneScale,
+          borderRadius: 44 * phoneScale,
+          border: `${2.5 * phoneScale}px solid ${T.goldBorder}`,
+          overflow: 'hidden',
+          position: 'relative',
+          flexShrink: 0,
+          background: T.bg,
+        }}>
+          {/* Inner scale container — screens render their own Notch */}
+          <div style={{
+            width: 390, height: 844,
+            transform: `scale(${phoneScale})`,
+            transformOrigin: 'top left',
+            position: 'absolute', top: 0, left: 0,
+          }}>
+            {children}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="canvas-root">
+
+      {/* Header */}
+      <div className="canvas-header">
+        <h1 className="canvas-title">Madame <span>&amp;</span> Monsieur</h1>
+        <p className="canvas-sub">Onboarding Flow — Design Reference</p>
+      </div>
+
+      {/* ── STEP 0: Role Selection ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Step 0 — Scelta Ruolo</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary, whiteSpace: 'nowrap' }}>
+            Schermata unica · Card layout
+          </span>
+        </div>
+        <div className="phones-row">
+          <Phone label="Stato iniziale" accentColor={T.gold}>
+            <ScreenStep0 />
+          </Phone>
+        </div>
+      </div>
+
+      {/* ── STEP 1: Avatar ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Step 1 — Profilo & Avatar</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Progress 1/4</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenStep1 role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenStep1 role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── STEP 2: Interests ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Step 2 — Interessi</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Progress 2/4 · Multi-select</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenStep2 role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenStep2 role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── STEP 3: Style ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Step 3 — Stile</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Progress 3/4 · Card select</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenStep3 role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenStep3 role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── STEP 4: Goal ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Step 4 — Obiettivo</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Progress 4/4 · Radio · CTA finale</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenStep4 role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenStep4 role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── AUTH ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Auth — Login / Registrazione</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Pre-onboarding · Nessun ruolo ancora</span>
+        </div>
+        <div className="phones-row">
+          <Phone label="Accedi / Registrati" accentColor={T.gold}>
+            <ScreenAuth />
+          </Phone>
+        </div>
+      </div>
+
+      {/* ── HOME ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Home — Tab principale</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Foto · Preset · GENERA</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenHome role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenHome role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── HOME POST-GEN ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Home — Post Generazione</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Before/After · Score · Azioni</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenHomePostGen role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenHomePostGen role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── ANALISI ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Analisi — Consulenza AI</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Glow Up Score · 4 aree</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenAnalisi role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenAnalisi role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── STORICO ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Storico — Look salvati</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Masonry grid · Categorie</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenStorico role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenStorico role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* ── IMPOSTAZIONI ── */}
+      <div className="screen-group">
+        <div className="group-label">
+          <span className="group-label-text">Impostazioni — Profilo & Preferenze</span>
+          <div className="group-label-line" />
+          <span style={{ fontSize: 12, color: T.textSecondary }}>Toggle ruolo · Lista · Logout</span>
+        </div>
+        <div className="phones-row">
+          {showMadame && (
+            <Phone label="Madame" accentColor={T.madame.accent}>
+              <ScreenImpostazioni role="madame" />
+            </Phone>
+          )}
+          {showMonsieur && (
+            <Phone label="Monsieur" accentColor={T.monsieur.accent}>
+              <ScreenImpostazioni role="monsieur" />
+            </Phone>
+          )}
+        </div>
+      </div>
+
+      {/* Tweaks Panel */}
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Varianti visibili">
+          <TweakToggle label="Madame (Rosa · Viola)" value={showMadame} onChange={v => setTweak('showMadame', v)} />
+          <TweakToggle label="Monsieur (Celeste · Navy)" value={showMonsieur} onChange={v => setTweak('showMonsieur', v)} />
+        </TweakSection>
+        <TweakSection label="Scala schermi">
+          <TweakSlider label="Zoom" value={scale} min={0.45} max={1.0} step={0.05} onChange={v => setTweak('scale', v)} />
+        </TweakSection>
+      </TweaksPanel>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

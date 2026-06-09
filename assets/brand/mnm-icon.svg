@@ -1,0 +1,30 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <!-- Madame & Monsieur app icon: M (Madame pink) & (gold) M (Monsieur blue) -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#16112E"/>
+      <stop offset="60%" stop-color="#0D0A1E"/>
+      <stop offset="100%" stop-color="#0A0818"/>
+    </radialGradient>
+    <radialGradient id="glowPink" cx="34%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="rgba(232,77,216,0.40)"/>
+      <stop offset="100%" stop-color="rgba(232,77,216,0)"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="66%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="rgba(34,193,245,0.40)"/>
+      <stop offset="100%" stop-color="rgba(34,193,245,0)"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#bg)"/>
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#glowPink)"/>
+  <rect width="1024" height="1024" rx="230" ry="230" fill="url(#glowBlue)"/>
+  <rect x="6" y="6" width="1012" height="1012" rx="226" ry="226" fill="none" stroke="rgba(234,200,74,0.30)" stroke-width="4"/>
+
+  <!-- M & M — Georgia italic bold (georgiaz.ttf), same face as the preview bar -->
+  <g font-family="Georgia" font-style="italic" font-weight="700" text-anchor="middle">
+    <text x="288" y="600" font-size="290" fill="#E84DD8">M</text>
+    <text x="512" y="576" font-size="150" fill="#EAC84A">&amp;</text>
+    <text x="736" y="600" font-size="290" fill="#22C1F5">M</text>
+  </g>
+</svg>
