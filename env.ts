@@ -37,9 +37,12 @@ const PACKAGES = {
   production: 'com.madameetmonsieur.app',
 } as const;
 
+// URL schemes must be valid deep-link schemes (no dots — Android rejects them in
+// intent-filters and the OAuth web fallback would break). Same base scheme across
+// envs is safe: each env has a distinct package, so they don't collide on a device.
 const SCHEMES = {
   development: 'madameetmonsieur',
-  preview: 'madameetmonsieur.preview',
+  preview: 'madameetmonsieur',
   production: 'madameetmonsieur',
 } as const;
 
