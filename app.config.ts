@@ -39,8 +39,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   newArchEnabled: true,
+  runtimeVersion: { policy: 'appVersion' },
   updates: {
     fallbackToCacheTimeout: 0,
+    url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
   },
   assetBundlePatterns: ['**/*'],
   ios: {
